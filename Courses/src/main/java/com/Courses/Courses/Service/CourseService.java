@@ -69,5 +69,9 @@ public class CourseService {
                 .map(course -> new CourseDTO(course.getId(), course.getCourseName(), course.getInstructor()))
                 .collect(Collectors.toList());
     }
+
+    public List<Enrollment> getAllEnrollments() {
+        return enrollmentRepository.findAll();
+    }
 }
 

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inscripción</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f5f5f5;
+    }
+    .card {
+      border-radius: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+  <h2 class="text-center mb-4">Inscripción de Estudiantes</h2>
+
+  <!-- FORMULARIO -->
+  <div class="card p-4 shadow-sm">
+
+    <input id="studentId" class="form-control mb-3" placeholder="ID Estudiante">
+
+    <input id="studentName" class="form-control mb-3" placeholder="Nombre Estudiante">
+
+    <input id="courseId" class="form-control mb-3" placeholder="ID Curso">
+
+    <button class="btn btn-dark w-100" onclick="inscribir()">Inscribir</button>
+
+  </div>
+
+  <!-- LISTA -->
+  <h4 class="mt-5">Lista de Inscripciones</h4>
+
+  <ul id="lista" class="list-group mt-3"></ul>
+
+</div>
+
+<script>
+
+  // 🔹 INSCRIBIR ESTUDIANTE
+  function inscribir() {
+
+      const enrollment = {
+          studentId: document.getElementById("studentId").value,
+          studentName: document.getElementById("studentName").value,
+          courseId: document.getElementById("courseId").value
+      };
+
+      fetch("http://localhost:8082/api/courses/enroll", {
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json"
+          },
+          body: JSON.stringify(enrollment)
+      })
+      .then(() => {
+          alert("✅ Inscripción realizada");
+          limpiarCampos();
+          listar();
+      })
+      .catch(error => {
+          console.error("Error:", error);
+          alert("❌ Error al inscribir");
+      });
+  }
+
+
+  // 🔹 LISTAR INSCRIPCIONES
+  function listar() {
+
+      fetch("http://localhost:8082/api/courses/enrollments")
+      .then(res => res.json())
+      .then(data => {
+
+          const lista = document.getElementById("lista");
+          lista.innerHTML = "";
+
+          data.forEach(e => {
+
+              const item = document.createElement("li");
+              item.className = "list-group-item";
+
+              item.innerHTML = `
+                  <strong>ID Estudiante:</strong> ${e.studentId} <br>
+                  <strong>Nombre:</strong> ${e.studentName} <br>
+                  <strong>ID Curso:</strong> ${e.courseId}
+              `;
+
+              lista.appendChild(item);
+          });
+
+      })
+      .catch(error => {
+          console.error("Error al listar:", error);
+      });
+  }
+
+
+  // 🔹 LIMPIAR CAMPOS
+  function limpiarCampos() {
+      document.getElementById("studentId").value = "";
+      document.getElementById("studentName").value = "";
+      document.getElementById("courseId").value = "";
+  }
+
+
+  // 🔹 CARGA AUTOMÁTICA
+  window.onload = listar;
+
+</script>
+
+</body>
+</html>

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/students") // <--- Ruta Base del Controlador
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class StudentController {
 
     private final StudentService studentService;
